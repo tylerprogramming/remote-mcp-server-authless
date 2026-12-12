@@ -35,6 +35,24 @@ Or use the button, which deploys this repo:
 
 The Worker name is `remote-mcp-server-authless` (from `wrangler.jsonc`), so it deploys to a URL like `remote-mcp-server-authless.<your-account>.workers.dev/sse`.
 
+## Airtable token
+
+`airtable_query` reads `AIRTABLE_API_TOKEN` from the Worker environment. Without it, the tool returns an error and the math tools still work.
+
+- Local dev: create a `.dev.vars` file next to `wrangler.jsonc` (it is already in `.gitignore`):
+
+  ```
+  AIRTABLE_API_TOKEN=your_airtable_personal_access_token
+  ```
+
+- Deployed Worker:
+
+  ```bash
+  npx wrangler secret put AIRTABLE_API_TOKEN
+  ```
+
+> **This server has no authentication.** Anyone who knows the Worker URL can call `airtable_query` with your token and read any base the token can reach. Use a read-only personal access token (`data.records:read`) limited to the bases you mean to expose, and delete the secret or the Worker when you are done.
+
 ## Customizing your MCP Server
 
 To add your own [tools](https://developers.cloudflare.com/agents/model-context-protocol/tools/) to the MCP server, define each tool inside the `init()` method of `src/index.ts` using `this.server.tool(...)`.
